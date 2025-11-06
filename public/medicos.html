@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Médicos Disponibles - Hospital Zabala</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" 
+          rel="stylesheet" 
+          crossorigin="anonymous">
+          <link href="medicos.css" rel="stylesheet">
+    
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+       <img src="logo_medibot.png" onerror="" alt="Logo Hospital Zabala" class="me-3 rounded-circle logo-navbar">
+        PORTAL DE TURNOS
+    </a>
+           <span class="navbar-text text-white me-3" id="user-welcome">
+     Bienvenido, [Cargando...] </span>
+<a href="turnos.html" class="btn btn-secondary btn me-2 fw-bold">Volver a Especialidades</a>
+<button id="logout-button" class="btn btn-success btn me-2 fw-bold">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container mt-5 mb-5">
+        <h2 class="text-center mb-5 specialty-title">Médicos en <span id="nombreEspecialidad"></span></h2>
+        <div class="row row-cols-1 row-cols-md-2 g-4 justify-content-center" id="medicos-contenedor"> 
+        </div>
+    </div>
+    
+    <div class="modal fade" id="turnoModal" tabindex="-1" aria-labelledby="turnoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+             <div class="modal-header bg-success text-white">
+    <h5 class="modal-title" id="turnoModalLabel">Seleccionar Turno con <span id="modal-doctor-nombre"></span></h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-4 text-center">Disponibilidad desde hoy **<span id="fecha-inicio"></span>** hasta el próximo viernes **<span id="fecha-fin"></span>**.</p>
+                    
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3" id="dias-contenedor">
+                        </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script>
+    // =======================================================
+    // 💡 1. DATOS DE LOS MÉDICOS (Añadido: id_db para la BD)
+    // =======================================================
+    const DATOS_MEDICOS = {
+        'odontologia': [
+            {
+                nombre: "Dr. Marcos Díaz", telefono: "11-4500-1122", correo: "m.diaz@zabala.com", 
+                turno: "Mañana", horario: "09:00 - 12:00", imagen: "odont.hombre.png", id_db: 3 // ASUME ID 3
+            },
+            {
+                nombre: "Dra. Carolina Ríos", telefono: "11-4500-2233", correo: "c.rios@zabala.com", 
+                turno: "Tarde", horario: "16:00 - 19:00", imagen: "odont.mujer.png", id_db: 4 // ASUME ID 4
+            },
+        ],
+        'traumatologia': [
+            {
+                nombre: "Dr. Gustavo Luna", telefono: "11-5600-4455", correo: "g.luna@zabala.com", 
+                turno: "Mañana", horario: "09:00 - 12:00", imagen: "trauma.hombre.png", id_db: 5 // ASUME ID 5
+            },
+            {
+                nombre: "Dra. Laura Flores", telefono: "11-5600-6677", correo: "l.flores@zabala.com", 
+                turno: "Tarde", horario: "16:00 - 19:00", imagen: "trauma.mujer.png", id_db: 6 // ASUME ID 6
+            }
+        ],
+        'oftalmologia': [
+            {
+                nombre: "Dr. Ricardo Sosa", telefono: "11-7800-8899", correo: "r.sosa@zabala.com", 
+                turno: "Mañana", horario: "09:00 - 12:00", imagen: "oftal.hombre.png", id_db: 7 // ASUME ID 7
+            },
+            {
+                nombre: "Dra. Valeria Gómez", telefono: "11-7800-0011", correo: "v.gomez@zabala.com", 
+                turno: "Tarde", horario: "16:00 - 19:00", imagen: "oftal.mujer.png", id_db: 8 // ASUME ID 8
+            }
+        ],
+        'cardiologia': [
+            {
+                nombre: "Dr. Emilio Núñez", telefono: "11-9000-2244", correo: "e.nunez@zabala.com", 
+                turno: "Mañana", horario: "09:00 - 12:00", imagen: "cardiol.hombre.png", id_db: 9 // ASUME ID 9
+            },
+            {
+                nombre: "Dra. Julia Castro", telefono: "11-9000-5566", correo: "j.castro@zabala.com", 
+                turno: "Tarde", horario: "16:00 - 19:00", imagen: "cardiol.mujer.png", id_db: 10 // ASUME ID 10
+            }
+        ]
+    };
+
+    // =======================================================
+    // 💡 2. FUNCIONES DE GENERACIÓN DE HORARIOS Y DÍAS + BACKEND
+    // =======================================================
+
+    /**
+     * Llama al backend para verificar la disponibilidad de un turno.
+     * @returns {Promise<boolean>} True si está ocupado, False si está libre.
+     */
+    async function checkTurnoOcupado(profesionalId, fecha, hora) {
+        // La ruta /api/check-disponibilidad debe existir en server.js
+        const url = `/api/check-disponibilidad?profesionalId=${profesionalId}&fecha=${fecha}&hora=${hora}`;
+        
+        try {
+            const response = await fetch(url);
+            if (response.ok) {
+                const data = await response.json();
+                return data.ocupado; // True si está ocupado
+            }
+            return false;
+        } catch (error) {
+            console.error('Fallo la conexión con el endpoint de disponibilidad:', error);
+            return false;
+        }
+    }
+
+    function formatTime(hour, minute) {
+        return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+    }
+
+    function generateTimeSlots(startHour, endHour) {
+        let slots = [];
+        for (let h = startHour; h < endHour; h++) {
+            slots.push(formatTime(h, 0));
+            slots.push(formatTime(h, 30));
+        }
+        if (slots.length > 0) {
+            slots.pop(); // Elimina el último slot (ej: 13:30, 20:30)
+        }
+        return slots;
+    }
+
+    const SLOTS_MANANA = generateTimeSlots(9, 13); 
+    const SLOTS_TARDE = generateTimeSlots(16, 20); 
+
+    /**
+     * Crea los botones de slot, verificando la disponibilidad de cada uno.
+     * Ahora es ASÍNCRONA.
+     */
+    async function createSlotButtons(slots, doctorName, date, doctorId) {
+        // Mapeamos cada slot a una promesa de verificación
+        const buttonPromises = slots.map(async slot => {
+            const horaBD = slot + ':00'; // Formato HH:MM:SS para la BD
+            const estaOcupado = await checkTurnoOcupado(doctorId, date, horaBD);
+            
+            let classList = "btn btn-outline-success btn-sm m-1 turno-slot";
+            let disabledAttr = "";
+            let buttonText = slot;
+            
+            if (estaOcupado) {
+                // Si está ocupado, deshabilitar y cambiar la clase (puedes añadir CSS para mejorar el look)
+                classList = "btn btn-secondary btn-sm m-1 turno-slot turno-ocupado"; 
+                disabledAttr = "disabled"; 
+                buttonText = `${slot} (Ocupado)`;
+            }
+            
+            return `
+                <button 
+                    class="${classList}" 
+                    data-doctor="${doctorName}" 
+                    data-fecha="${date}" 
+                    data-hora="${horaBD}" 
+                    ${disabledAttr}
+                >
+                    ${buttonText}
+                </button>
+            `;
+        });
+        
+        // Esperamos que todas las promesas de botones se resuelvan y las unimos
+        const buttonsHTML = await Promise.all(buttonPromises);
+        return buttonsHTML.join('');
+    }
+    
+    /**
+ * Genera las columnas de días para el modal. Ahora es ASÍNCRONA.
+ * * 💡 CAMBIO CLAVE: El bucle ahora inicia en i=1 para empezar con MAÑANA.
+ */
+async function generateDayColumns(doctor) {
+    const diasSemana = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+    const contenedor = document.getElementById('dias-contenedor');
+    contenedor.innerHTML = ''; 
+    
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0); 
+    
+    // 🟢 CÁLCULO DE MAÑANA (para la etiqueta de inicio)
+    const manana = new Date(hoy);
+    manana.setDate(hoy.getDate() + 1);
+    
+    // 🟢 CÁLCULO DE LA FECHA FINAL (7 días después de MAÑANA)
+    const fin = new Date(manana);
+    fin.setDate(manana.getDate() + 6); // Mañana + 6 días = 7 días de turno visibles.
+    
+    // 🟢 ACTUALIZACIÓN DE ETIQUETAS DE RANGO
+    document.getElementById('fecha-inicio').innerText = manana.toLocaleDateString('es-AR', { dateStyle: 'short' });
+    document.getElementById('fecha-fin').innerText = fin.toLocaleDateString('es-AR', { dateStyle: 'short' });
+    
+    const dayRenderPromises = []; // Para manejar la asincronía de la verificación
+    
+    // 🟢 CAMBIO CLAVE EN EL BUCLE: Inicia en i = 1 (Mañana) y va hasta i = 7 (7 días en total)
+    for (let i = 1; i <= 7; i++) { 
+        const currentDate = new Date(hoy);
+        currentDate.setDate(hoy.getDate() + i); // Esto calcula: Hoy+1 (Mañana), Hoy+2, ..., Hoy+7.
+        
+        const diaNombre = diasSemana[currentDate.getDay()];
+        const fechaCorta = currentDate.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
+        const diaSemanaNumero = currentDate.getDay(); // 0 para Dom, 6 para Sáb
+        const fechaBD = currentDate.toISOString().split('T')[0]; // YYYY-MM-DD
+        
+// ... (el resto de la función es idéntico)
+            let slots = [];
+            if (doctor.turno === 'Mañana') {
+                slots = SLOTS_MANANA;
+            } else if (doctor.turno === 'Tarde') {
+                slots = SLOTS_TARDE;
+            }
+            
+            const renderPromise = (async () => {
+                if (diaSemanaNumero === 0 || diaSemanaNumero === 6) {
+                    return `
+                        <div class="col">
+                            <div class="card bg-light p-2 h-100 no-attention-card">
+                                <h6 class="text-center mb-2">${diaNombre} ${fechaCorta}</h6>
+                                <p class="text-center fw-bold">SIN ATENCIÓN</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // LLAMADA CLAVE: Llama a createSlotButtons con el ID del doctor
+                    let slotsHTML = await createSlotButtons(slots, doctor.nombre, fechaBD, doctor.id_db);
+                    
+                    return `
+                        <div class="col">
+                            <div class="card bg-light p-2 h-100">
+                                <h6 class="text-center text-primary mb-2">${diaNombre} ${fechaCorta}</h6>
+                                <div class="d-flex flex-wrap justify-content-center">
+                                    ${slotsHTML}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            })(); // Ejecutamos la promesa inmediatamente
+
+            dayRenderPromises.push(renderPromise);
+        }
+
+        // Esperar a que todas las verificaciones y renderizados de días terminen
+        const renderedDays = await Promise.all(dayRenderPromises);
+        contenedor.innerHTML = renderedDays.join('');
+    }
+
+    // =======================================================
+    // 💡 3. LÓGICA DE CARGA DINÁMICA DE MÉDICOS Y MODAL
+    // =======================================================
+
+    function buildDoctorCard(medico) {
+        return `
+            <div class="col">
+                <div class="card doctor-card h-100 p-4 text-center">
+                    <h4 class="card-title text-primary mb-4">Turno ${medico.turno} (${medico.horario})</h4>
+                    <div class="doctor-img-container">
+                        <img src="${medico.imagen}" class="doctor-img" alt="${medico.nombre}">
+                    </div>
+                    <h5 class="fw-bold">${medico.nombre}</h5>
+                    <p class="text-muted mb-1">📞 Teléfono: ${medico.telefono}</p>
+                    <p class="text-muted">📧 Correo: ${medico.correo}</p>
+                    <button 
+                        class="btn btn-success mt-3 btn-solicitar-turno"
+                        data-bs-toggle="modal" 
+                        data-bs-target="#turnoModal"
+                        data-doctor-name="${medico.nombre}"
+                        data-doctor-turno="${medico.turno}"
+                    >
+                        Solicitar Turno
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+
+    // INICIO DEL ÚNICO BLOQUE DE INICIALIZACIÓN
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        // Elementos de la sesión
+        const welcomeSpan = document.getElementById('user-welcome');
+        const logoutButton = document.getElementById('logout-button');
+        
+        // Parámetros y contenedores de médicos
+        const urlParams = new URLSearchParams(window.location.search);
+        const especialidadKey = urlParams.get('especialidad');
+        const contenedor = document.getElementById('medicos-contenedor');
+        
+        // =======================================================
+        // 🚀 LÓGICA DE SESIÓN (Cargar Nombre y Cerrar Sesión)
+        // =======================================================
+
+        async function loadUserName() {
+            try {
+                const response = await fetch('/me');
+                
+                if (!response.ok) {
+                    // Si no está autenticado, redirigir al login
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                const data = await response.json();
+                
+                if (data.success && data.nombre) {
+                    welcomeSpan.textContent = `Bienvenido, ${data.nombre}`;
+                } else {
+                    welcomeSpan.textContent = 'Bienvenido';
+                }
+
+            } catch (error) {
+                console.error('Error al obtener datos del usuario:', error);
+                welcomeSpan.textContent = 'Bienvenido (Error)';
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Listener para cerrar sesión
+        logoutButton.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/logout', {
+                    method: 'POST', // Usamos POST para logout
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // Redirigir al index después de limpiar la cookie
+                    window.location.href = 'index.html'; 
+                } else {
+                    console.error('Error al cerrar sesión:', data.message);
+                    window.location.href = 'index.html';
+                }
+            } catch (error) {
+                console.error('Error de red al cerrar sesión:', error);
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Cargar el nombre del usuario inmediatamente
+        loadUserName(); 
+
+        // =======================================================
+        // 📃 LÓGICA DE CARGA DINÁMICA DE MÉDICOS
+        // =======================================================
+
+        if (especialidadKey) {
+            // Formatear el nombre de la especialidad (ej: 'odontologia' -> 'Odontologia')
+            const nombreMostrar = especialidadKey.charAt(0).toUpperCase() + especialidadKey.slice(1);
+            document.getElementById('nombreEspecialidad').innerText = nombreMostrar;
+        } else {
+            document.getElementById('nombreEspecialidad').innerText = 'ERROR (Especialidad no seleccionada)';
+            return;
+        }
+
+        const medicos = DATOS_MEDICOS[especialidadKey];
+
+        if (medicos && medicos.length > 0) {
+            medicos.forEach(medico => {
+                const cardHTML = buildDoctorCard(medico);
+                contenedor.insertAdjacentHTML('beforeend', cardHTML);
+            });
+        } else {
+            contenedor.innerHTML = '<div class="col-12"><div class="alert alert-warning text-center" role="alert">No hay médicos disponibles para esta especialidad.</div></div>';
+        }
+
+
+        const turnoModal = document.getElementById('turnoModal');
+        // 💡 EVENTO: Carga de horarios al abrir el modal
+        turnoModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget; 
+            const doctorName = button.getAttribute('data-doctor-name');
+            
+            // Buscamos el objeto médico
+            const medicoSeleccionado = medicos.find(m => m.nombre === doctorName);
+
+            document.getElementById('modal-doctor-nombre').innerText = doctorName;
+            
+            if (medicoSeleccionado) {
+                  // Llama a la función ASÍNCRONA para generar y mostrar los días y horarios
+                  // NOTA: generateDayColumns ya es async, no necesitamos await aquí.
+                  generateDayColumns(medicoSeleccionado); 
+            }
+        });
+        
+       // =======================================================
+// 💡 LÓGICA DE REDIRECCIÓN A CONFIRMACIÓN
+// =======================================================
+document.getElementById('turnoModal').addEventListener('click', (event) => {
+    // CONDICIÓN CORREGIDA: Solo si es un slot Y NO está deshabilitado
+    if (event.target.classList.contains('turno-slot') && !event.target.disabled) { 
+        
+        // 1. Manejo visual de la selección (resaltar el botón)
+        document.querySelectorAll('.turno-slot').forEach(btn => {
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-outline-success');
+        });
+        
+        event.target.classList.remove('btn-outline-success');
+        event.target.classList.add('btn-success');
+        
+        // 2. Recolección de datos
+        const data = {
+            doctor: event.target.getAttribute('data-doctor'),
+            fecha: event.target.getAttribute('data-fecha'),
+            hora: event.target.getAttribute('data-hora')
+        };
+        
+        // Obtenemos la especialidad del contexto actual de la URL
+        const especialidad = especialidadKey; 
+
+        // 3. Construir la URL de redirección con los parámetros codificados
+        const redirectUrl = `confirmacion.html?especialidad=${encodeURIComponent(especialidad)}&doctor=${encodeURIComponent(data.doctor)}&fecha=${encodeURIComponent(data.fecha)}&hora=${encodeURIComponent(data.hora)}`;
+        
+        // 4. Cerrar el modal
+        const modal = bootstrap.Modal.getInstance(turnoModal);
+        modal.hide();
+
+        // 5. Redirigir a la página de confirmación
+        window.location.href = redirectUrl;
+    }
+        });
+    });
+    // FIN DEL ÚNICO BLOQUE DE INICIALIZACIÓN
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

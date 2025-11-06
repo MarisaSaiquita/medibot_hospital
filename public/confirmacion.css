@@ -1,0 +1,130 @@
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--color-bg-light); /* Fondo suave */
+            min-height: 100vh;
+        }
+                body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(to right, #edf5f1, #3dca78);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* BARRA DE NAVEGACIÓN */
+        .navbar {
+        background-color: #07ad60 !important;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.6rem;
+            
+        }
+/* 🆕 ESTILO PARA EL TEXTO DEL NOMBRE DE USUARIO */
+
+/* Lo aplicamos al ID correcto: #nav-user-name (Controla el nombre: "vanesa") */
+#nav-user-name {
+    color: white; 
+    font-size: 1.25rem; 
+    font-weight: 600;  /* Mantiene la negrita para el nombre */
+}
+
+/* Estilo para el texto "Bienvenido, " (Controlado por .navbar-text) */
+.navbar-text {
+    /* Mantenemos el color blanco y el !important para seguridad */
+    color: white !important; 
+    font-size: 1.1rem; 
+    
+    /* 🟢 AÑADIDO: Aplicamos la misma negrita que al nombre */
+    font-weight: 600; 
+}
+.logo-navbar {
+    height: 120px; /* ¡DEMASIADO GRANDE! */
+    width: auto;
+    border: none !important;
+    background-color: transparent !important;
+    padding: 0 !important;
+}
+
+        /* CAJA PRINCIPAL DE CONFIRMACIÓN */
+        .confirmation-box {
+            background-color: #fff;
+            border-radius: 1.5rem; /* Bordes más redondeados */
+            box-shadow: 0 8px 25px var(--color-shadow); /* Sombra más profunda y elegante */
+            padding: 40px;
+            border-left: 6px solid var(--color-success); /* Detalle elegante en el borde */
+            transition: all 0.3s ease;
+        }
+
+        /* TÍTULOS Y DETALLES */
+        .detail-item {
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee; /* Línea de separación sutil */
+        }
+        .detail-item strong {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        /* ÍCONO DE ESTADO */
+        #icon-estado {
+            color: var(--color-secondary);
+            font-size: 4rem; /* Ícono más grande */
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        /* TÍTULO DEL ESTADO */
+        #titulo-estado {
+            font-weight: 700;
+            color: var(--color-primary) ;
+            margin-bottom: 30px !important;
+        }
+        .lead {
+            color: #555;
+            }
+        .specialty-title {
+            color: #069732;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+/* 1. CONFIRMAR (Verde Elegante - OUTLINE) */
+#btn-confirmar { 
+    background-color: #07ad60 ; /* Fondo blanco */
+    border: 2px solid var(--color-success); /* Borde de color */
+    color: var(--color-success) !important; /* Texto de color */
+}
+#btn-confirmar:hover { 
+    background-color: var(--color-success); /* Al pasar el ratón, se rellena de color */
+    color: rgb(157, 226, 91) !important; /* El texto se vuelve blanco al rellenarse */
+    box-shadow: 0 4px 10px rgba(46, 125, 50, 0.4); /* Sombra elegante del color success */
+}
+
+/* 2. ENVIAR CORREO (Azul Clínico - OUTLINE) */
+#btn-enviar-correo { 
+    background-color: rgb(163, 102, 233);
+    border: 2px solid var(--color-secondary);
+    color: var(--color-secondary) !important;
+    box-shadow: none;
+}
+#btn-enviar-correo:hover { 
+    background-color: var(--color-secondary);
+    color: rgb(186, 124, 228) !important;
+    border-color: var(--color-secondary);
+}
+
+/* 4. CANCELAR (Rojo Vino/Ladrillo - OUTLINE) */
+#btn-cancelar { 
+    background-color: rgb(240, 131, 194);
+    border: 2px solid var(--color-error);
+    color: var(--color-error) !important;
+}
+#btn-cancelar:hover { 
+    background-color: var(--color-error);
+    color: rgb(231, 165, 217) !important;
+    border-color: var(--color-error);
+}

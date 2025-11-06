@@ -1,0 +1,79 @@
+/* turnos   */
+/* ============================================== */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(to right, #edf5f1, #3dca78);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .navbar {
+             background-color: #07ad60 !important;
+             
+        }
+                .navbar-brand {
+            font-weight: 700;
+            font-size: 1.6rem;
+        }
+        .specialty-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border-radius: 1rem;
+            border: 1px solid #0cbb23;
+            /* Clave para misma altura y alineación */
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            
+        }
+         .specialty-title {
+            color: #069732;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .specialty-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1rem rgba(52, 151, 28, 0.2) !important;
+        }
+        .btn-logout {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+        .card-title {
+            font-size: 1.3rem; 
+            margin-bottom: 0.5rem;
+        }
+        .card-text {
+            font-size: 1rem; 
+        }
+        .img-container {
+            height: 120px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        /* Ajuste para los enlaces para quitar el subrayado */
+        .text-decoration-none {
+            color: inherit !important; /* Mantiene el color del texto de la tarjeta */
+        }
+         .logo-navbar {
+    height: 120px; /* ¡DEMASIADO GRANDE! */
+    width: auto;
+    border: none !important;
+    background-color: transparent !important;
+    padding: 0 !important;
+}
+/* 🆕 ESTILO PARA EL MENSAJE DE BIENVENIDA */
+/* Usamos el ID para asegurar que se aplique, ya que la clase de Bootstrap no define el tamaño */
+#user-welcome {
+    /* 1. Color: Ya está en blanco por Bootstrap (text-white), pero lo confirmamos */
+    color: white !important; 
+    
+    /* 2. Tamaño: Ajustamos el tamaño. Puedes probar 1.2rem o 1.3rem */
+    font-size: 1.25rem; 
+    
+    /* 3. Peso: Lo hacemos un poco más audaz para destacarlo */
+    font-weight: 600; 
+}

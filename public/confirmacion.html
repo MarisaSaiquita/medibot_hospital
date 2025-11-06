@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmación de Turno - Hospital Zabala</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="confirmacion.css" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+
+</head>
+<body>
+
+    <!-- Overlay de Carga Inicial -->
+    <div id="loading-overlay">
+        Cargando datos del usuario y turno...
+    </div>
+
+    <!-- Contenedor para mensajes de notificación -->
+    <div id="message-container"></div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+             <a class="navbar-brand" href="#">
+       <img src="logo_medibot.png" onerror="" alt="Logo Hospital Zabala" class="me-3 rounded-circle logo-navbar">
+        PORTAL DE TURNOS
+    </a>
+            <span class="navbar-text me-3">
+                Bienvenido, <span id="nav-user-name">[Cargando Nombre...]</span>
+            </span>
+            <span class="navbar-text me-3 small text-white-50">
+                ID: <span id="nav-user-id"></span>
+            </span>
+            <a href="index.html" class="btn btn-success btn me-2 fw-bold" onclick="handleLogout()">Cerrar Sesión </a>
+        </div>
+    </nav>
+
+    <div class="container mt-5 mb-5">
+        <h2 class="text-center mb-5 specialty-title" id="titulo-estado">¡Turno Pre-Reservado!</h2>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="confirmation-box">
+                    <div class="text-center mb-4">
+                        <span id="icon-estado" style="color: var(--color-secondary);">⏳</span> <p class="lead mt-2" id="mensaje-estado">Revise los detalles y confirme su solicitud.</p>
+                    </div>
+
+                    <div id="turno-details-print">
+                        <h4 class="mb-3 border-bottom pb-2" style="color: var(--color-primary);">Datos del Paciente</h4>
+                        <div class="row">
+                            <div class="col-md-6 detail-item">
+                                <strong>Nombre y Apellido:</strong> <span id="paciente-nombre">[Cargando Nombre...]</span>
+                            </div>
+                            <div class="col-md-6 detail-item">
+                                <strong>DNI:</strong> <span id="paciente-dni">[Cargando DNI...]</span>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4 mb-3 border-bottom pb-2" style="color: var(--color-primary);">Detalles del Turno</h4>
+                        <div class="row">
+                            <div class="col-md-6 detail-item">
+                                <strong>Especialidad:</strong> <span id="turno-especialidad"></span>
+                            </div>
+                            <div class="col-md-6 detail-item">
+                                <strong>Médico:</strong> <span id="turno-doctor"></span>
+                            </div>
+                            <div class="col-md-6 detail-item">
+                                <strong>Fecha:</strong> <span id="turno-fecha"></span>
+                            </div>
+                            <div class="col-md-6 detail-item">
+                                <strong>Hora:</strong> <span id="turno-hora"></span>
+                            </div>
+                            <div class="col-12 text-center mt-3">
+                                <p class="small text-muted">Presentarse 15 minutos antes de la hora indicada.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <h4 class="mt-5 mb-3 border-bottom pb-2" style="color: var(--color-primary);">Acciones</h4>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <button class="btn btn-success btn-lg" id="btn-confirmar">✅ Confirmar Turno</button>
+                        
+                        <button class="btn btn-warning btn-lg" id="btn-descargar" disabled>📄 Descargar PDF</button>
+                        <button class="btn btn-info btn-lg text-white" id="btn-enviar-correo" disabled>📧 Enviar a mi Correo</button>
+                        
+                        <button class="btn btn-danger btn-lg" id="btn-cancelar">❌ Cancelar Turno</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+ <script>
+// --- Funciones Auxiliares (MANTENIDAS) ---
+function showMessage(title, message, type = 'info') {
+    const container = document.getElementById('message-container');
+    const box = document.createElement('div');
+    box.classList.add('message-box', type);
+    box.innerHTML = `<strong>${title}</strong><br>${message}`;
+    container.appendChild(box);
+
+    setTimeout(() => {
+        box.classList.add('show');
+    }, 50);
+
+    setTimeout(() => {
+        box.classList.remove('show');
+        setTimeout(() => box.remove(), 300);
+    }, 5000);
+}
+
+function downloadTurnoPDF() {
+    // Lógica del PDF (Mantenida)
+    const { jsPDF } = window.jspdf;
+    const element = document.getElementById('turno-details-print');
+    
+    // Ocultar elementos que no deben ir en el PDF
+    const navBar = document.querySelector('nav');
+    navBar.style.display = 'none';
+
+    html2canvas(element, { scale: 2 }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const imgWidth = 210; 
+        const pageHeight = 295; 
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft >= 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+        }
+        
+        // Mostrar elementos de nuevo
+        navBar.style.display = 'flex';
+
+        pdf.save(`Turno_${document.getElementById('turno-doctor').innerText}_${document.getElementById('turno-fecha').innerText}.pdf`);
+    }).catch(error => {
+        console.error("Error al generar PDF:", error);
+        // Asegurar que la barra de navegación vuelva a aparecer si hay error
+        if (navBar) {
+            navBar.style.display = 'flex';
+        }
+        showMessage("Error", "No se pudo generar el PDF.", 'error');
+    });
+}
+
+// --- FUNCIÓN CLAVE CORREGIDA: Carga el perfil del servidor Node.js/Express ---
+async function fetchPatientData() {
+    try {
+        const response = await fetch('/me', {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' }
+            // La cookie JWT se envía automáticamente
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+            // Adaptar la respuesta de Express (nombre, apellido, dni) al formato esperado
+            return {
+                nombre: data.nombre,
+                apellido: data.apellido,
+                dni: data.dni,
+                userId: data.userId // Necesario para el ID de la UI
+            };
+        } else if (data.redirectUrl) {
+            // Si el servidor indica que no hay sesión, redirigir
+            window.location.href = data.redirectUrl;
+            return null;
+        } else {
+            console.error("Error al cargar datos de /me:", data.message || response.statusText);
+            showMessage("Error", "No se pudieron obtener los datos de la sesión. Intente iniciar sesión de nuevo.", 'error');
+            return null;
+        }
+    } catch (e) {
+        console.error("Fallo la conexión con el endpoint /me:", e);
+        showMessage("Error de Conexión", "No se pudo conectar con el servidor para obtener los datos de sesión.", 'error');
+        return null;
+    }
+}
+
+// La función saveTurno (guardar en Firebase) no se usa si solo se confirma el turno localmente,
+// pero si necesitas guardar en la base de datos MySQL, esta función debe ser un POST a /api/citas
+async function saveTurno(turnoData, patientData) {
+    // ESTA PARTE DEBE SER CÓDIGO DE GUARDADO EN TU BASE DE DATOS MYSQL (server.js)
+    // Actualmente, no tenemos ese endpoint aquí, por lo que SIMULAMOS el éxito.
+    // Si necesitas que esto guarde en MySQL, haz un POST a tu ruta de guardar turno.
+    
+    // Simulación:
+    console.log("Simulando guardado en MySQL:", { turnoData, patientData });
+    await new Promise(resolve => setTimeout(resolve, 800)); // Simula latencia
+    return true; // Asumimos éxito
+}
+
+
+// --- LÓGICA PRINCIPAL DE CARGA ---
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const overlay = document.getElementById('loading-overlay');
+    const btnConfirmar = document.getElementById('btn-confirmar');
+    const btnCancelar = document.getElementById('btn-cancelar');
+    const btnDescargar = document.getElementById('btn-descargar');
+    const btnEnviarCorreo = document.getElementById('btn-enviar-correo');
+    
+    // Deshabilitar botones iniciales
+    btnConfirmar.disabled = true;
+    btnCancelar.disabled = true;
+    
+    // Obtener datos del turno de la URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const turnoData = {
+        especialidad: urlParams.get('especialidad'),
+        doctor: urlParams.get('doctor'),
+        fecha: urlParams.get('fecha'),
+        hora: urlParams.get('hora')
+    };
+
+    if (!turnoData.especialidad || !turnoData.fecha || !turnoData.doctor || !turnoData.hora) { 
+        overlay.style.display = 'none';
+        showMessage("Error", "Faltan datos esenciales del turno en la URL.", 'error');
+        document.getElementById('titulo-estado').innerText = "❌ Error al Cargar Turno";
+        return;
+    }
+    
+    // --- Autenticación y Carga de Perfil ---
+    // Llamamos directamente a la función fetchPatientData que usa /me
+    const patientProfile = await fetchPatientData();
+    let userId = patientProfile ? patientProfile.userId : 'No Session';
+    
+    if (patientProfile) {
+        // --- Actualización de la Interfaz ---
+        updateUI(patientProfile, turnoData, userId);
+        
+        // Habilitar acciones y ocultar overlay
+        btnConfirmar.disabled = false;
+        btnCancelar.disabled = false;
+    } else {
+        // Si no hay perfil, es que el protect nos redirigió o falló gravemente.
+        // La UI quedará en estado de carga o mostrará "No disponible".
+    }
+
+    overlay.style.display = 'none';
+
+    // Función para actualizar todos los campos de la interfaz
+    function updateUI(patient, turno, uid) {
+        if (patient) {
+            const fullName = `${patient.nombre || ''} ${patient.apellido || ''}`.trim();
+
+            // Navegación
+            document.getElementById('nav-user-name').innerText = patient.nombre || 'Usuario';
+            
+            // Datos del Paciente
+            document.getElementById('paciente-nombre').innerText = fullName || "Datos no disponibles";
+            document.getElementById('paciente-dni').innerText = patient.dni || "DNI no disponible";
+        } else {
+            document.getElementById('nav-user-name').innerText = 'Invitado';
+            document.getElementById('paciente-nombre').innerText = "Datos no disponibles";
+            document.getElementById('paciente-dni').innerText = "DNI no disponible";
+        }
+        
+        // ID de Usuario/Sesión
+        document.getElementById('nav-user-id').innerText = String(uid).substring(0, 8); // Mostrar solo una parte del ID para la UI
+        
+        // Detalles del Turno (Corregido para usar los IDs del HTML)
+        const especialidadTitle = turno.especialidad ? turno.especialidad.charAt(0).toUpperCase() + turno.especialidad.slice(1) : '[No definida]';
+        
+        document.getElementById('turno-especialidad').innerText = especialidadTitle;
+        document.getElementById('turno-doctor').innerText = turno.doctor || '[No definido]';
+        document.getElementById('turno-fecha').innerText = turno.fecha || '[No definida]'; 
+        document.getElementById('turno-hora').innerText = turno.hora || '[No definida]';
+    }
+    
+// --- 5. Lógica del botón CONFIRMAR (CONECTADO A LA API REAL) ---
+btnConfirmar.addEventListener('click', async () => {
+    if (!patientProfile) {
+        showMessage("Atención", "Espere a que se carguen sus datos de paciente.", 'info');
+        return;
+    }
+    
+    btnConfirmar.disabled = true;
+    btnConfirmar.innerHTML = 'Guardando...';
+
+    // 1. Recopilar datos del turno de la UI
+    const datosTurnoParaEnviar = {
+        doctor: document.getElementById('turno-doctor').innerText,
+        especialidad: document.getElementById('turno-especialidad').innerText,
+        fecha: document.getElementById('turno-fecha').innerText, // Debería ser YYYY-MM-DD
+        hora: document.getElementById('turno-hora').innerText    // Debería ser HH:MM
+    };
+
+    try {
+        const response = await fetch('/api/confirmar-turno', { // <--- LLAMADA REAL A TU SERVIDOR
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(datosTurnoParaEnviar),
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+            // Éxito: Actualizar la interfaz
+            document.getElementById('titulo-estado').innerText = '✅ ¡Turno Confirmado con Éxito!';
+            document.getElementById('icon-estado').innerHTML = '✅';
+            document.getElementById('icon-estado').style.color = 'var(--color-success)';
+            document.getElementById('mensaje-estado').innerText = 'Su turno ha sido guardado. Utilice las opciones de abajo para obtener el comprobante.';
+            
+            // Deshabilitar Confirmar y Cancelar, HABILITAR Descarga y Correo
+            btnConfirmar.disabled = true;
+            btnCancelar.disabled = true;
+            btnDescargar.disabled = false;
+            btnEnviarCorreo.disabled = false;
+
+            showMessage('Éxito', 'Turno CONFIRMADO. Ya puede descargar el comprobante.', 'success');
+        } else {
+            // Error: Mostrar mensaje del servidor
+            showMessage('Error', data.message || 'Error al confirmar el turno.', 'error');
+            btnConfirmar.disabled = false; // Re-habilitar botón
+            btnConfirmar.innerHTML = '✅ Confirmar Turno';
+        }
+    } catch (error) {
+        console.error('Error de red o servidor al confirmar turno:', error);
+        showMessage('Error de Conexión', 'Ocurrió un error inesperado al confirmar el turno.', 'error');
+        btnConfirmar.disabled = false; // Re-habilitar botón
+        btnConfirmar.innerHTML = '✅ Confirmar Turno';
+    }
+});
+    // --- 6. Lógica de otros botones ---
+btnCancelar.addEventListener('click', () => {
+    // 1. Muestra un mensaje de cancelación
+    showMessage('Cancelado', 'Turno CANCELADO. Redirigiendo a la página de inicio...', 'info');
+    
+    // 2. Simula la cancelación (Si fuera real, aquí harías un fetch para borrar el turno en el servidor)
+    
+    // 3. Redirige a index.html después de un breve retraso
+    setTimeout(() => {
+        window.location.href = 'index.html'; // ✅ CORRECCIÓN CLAVE
+    }, 1000);
+    });
+    
+    btnDescargar.addEventListener('click', () => {
+        downloadTurnoPDF();
+    });
+
+    btnEnviarCorreo.addEventListener('click', () => {
+        showMessage('Enviado', `Se ha enviado la confirmación y el PDF a su correo: ${patientProfile ? patientProfile.correo || 'No disponible' : '[Correo no disponible]'}`, 'info');
+    });
+    function handleLogout() {
+    // 1. Eliminar la cookie de la sesión (IMPORTANTE)
+    // Esto se hace estableciendo la cookie 'jwt' con una fecha de expiración pasada.
+    document.cookie = "jwt=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    
+    // 2. Redirigir a la página principal
+    window.location.href = "index.html"; 
+    
+    // NOTA: El servidor Node.js/Express aún debe tener una ruta /logout 
+    // real si quieres limpiar la sesión en el lado del servidor también.
+}
+// En tu código JavaScript del frontend:
+
+function confirmarTurnoEnBD() {
+    const datosTurno = {
+        // Asegúrate de que estos IDs existan en tu HTML
+        doctor: document.getElementById('turno-doctor').innerText,
+        especialidad: document.getElementById('turno-especialidad').innerText,
+        // ¡IMPORTANTE! Asegúrate de que las fechas y horas se pasen en el formato correcto
+        fecha: document.getElementById('turno-fecha').innerText, // Debe ser YYYY-MM-DD
+        hora: document.getElementById('turno-hora').innerText // Debe ser HH:MM:SS (o HH:MM)
+    };
+    
+    // El fetch debe apuntar a la nueva ruta en server.js
+    fetch('/api/confirmar-turno', { 
+        method: 'POST',
+        // ... (resto del código de fetch)
+    })
+    // ...
+}
+
+});
+</script>
+</body>
+</html>

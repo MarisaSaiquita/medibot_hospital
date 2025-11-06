@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Arturo Zabala - Gestión de Turnos</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" 
+          rel="stylesheet" 
+          crossorigin="anonymous">
+        <link href="index.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+    <a class="navbar-brand" href="#">
+       <img src="logo_medibot.png" onerror="" alt="Logo Hospital Zabala" class="me-3 rounded-circle logo-navbar">
+        MEDI-BOT PERICO
+    </a>
+</div>
+</nav>
+
+    <div class="container login-container d-flex align-items-center justify-content-center">
+        
+        <div class="card">
+            <div class="card-header text-center">
+                Gestión de Turnos
+            </div>
+            <div class="card-body">
+
+                <ul class="nav nav-tabs nav-justified mb-4" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button" role="tab" aria-selected="true">Iniciar Sesión</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register" type="button" role="tab" aria-selected="false">Registrarse</button>
+                    </li>
+                </ul>
+
+                <!-- Contenedor de mensajes de estado global -->
+                <div id="messageBox" class="alert-custom d-none" role="alert"></div>
+
+                <div class="tab-content" id="myTabContent">
+                    
+                    <!-- PESTAÑA DE LOGIN -->
+                    <div class="tab-pane fade show active" id="login" role="tabpanel">
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label for="loginUser" class="form-label">Correo electrónico o DNI</label>
+                                <!-- Nombre del campo cambiado a 'loginIdentifier' para coincidir con server.js -->
+                                <input type="text" class="form-control" id="loginUser" name="loginIdentifier" placeholder="ej: usuario@correo.com o 12345678" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="loginPassword" class="form-label">Contraseña</label>
+                                <input type="password" class="form-control" id="loginPassword" name="password" placeholder="Tu contraseña" required>
+                            </div>
+                            <button type="submit" class="btn btn-outline-dark mi-btn-turquesa-hover w-100">Ingresar</button>
+                        </form>
+                    </div>
+
+                    <!-- PESTAÑA DE REGISTRO -->
+                    <div class="tab-pane fade" id="register" role="tabpanel">
+                        <form id="registerForm">
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="regNombre" class="form-label">Nombre</label>
+                                    <input type="text" class="form-control" id="regNombre" name="nombre" placeholder="Tu nombre" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="regApellido" class="form-label">Apellido</label>
+                                    <input type="text" class="form-control" id="regApellido" name="apellido" placeholder="Tu apellido" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="regDNI" class="form-label">DNI</label>
+                                <input type="text" class="form-control" id="regDNI" name="dni" placeholder="Sin puntos ni guiones" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="regEmail" class="form-label">Correo Electrónico</label>
+                                <input type="email" class="form-control" id="regEmail" name="email" placeholder="ej: usuario@correo.com" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="regPassword" class="form-label">Crear Contraseña</label>
+                                <input type="password" class="form-control" id="regPassword" name="password" placeholder="Mínimo 6 caracteres" required>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success w-100">Registrarme</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Hospital Arturo Zabala. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" 
+            crossorigin="anonymous">
+    </script>
+
+    <script>
+        // Elementos del DOM
+        const messageBox = document.getElementById('messageBox');
+        const registerForm = document.getElementById('registerForm');
+        const loginForm = document.getElementById('loginForm');
+        const loginTab = document.getElementById('login-tab');
+
+        // Función para mostrar mensajes de estado (éxito/error)
+        function displayMessage(message, isSuccess) {
+            messageBox.textContent = message;
+            messageBox.classList.remove('d-none', 'alert-success', 'alert-danger');
+            
+            // Asigna la clase de Bootstrap correcta
+            if (isSuccess) {
+                messageBox.classList.add('alert-success');
+                messageBox.classList.remove('alert-danger');
+            } else {
+                messageBox.classList.add('alert-danger');
+                messageBox.classList.remove('alert-success');
+            }
+            
+            // Ocultar mensaje después de 5 segundos
+            setTimeout(() => {
+                messageBox.classList.add('d-none');
+            }, 5000);
+        }
+
+        // --- LÓGICA DE REGISTRO ---
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitButton = registerForm.querySelector('button');
+            submitButton.textContent = 'Registrando...';
+            submitButton.disabled = true;
+
+            const formData = new FormData(registerForm);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/registro', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) { // Código 200-299
+                    displayMessage(result.message || 'Registro exitoso. Revisa tu correo para verificar tu cuenta.', true);
+                    
+                    // Redirección después de un registro exitoso
+                    setTimeout(() => {
+                        // Cambia a la pestaña de Login usando la API de Bootstrap
+                        const tabInstance = new bootstrap.Tab(loginTab);
+                        tabInstance.show();
+                        // Limpia el formulario de registro
+                        registerForm.reset();
+                    }, 2000); 
+
+                } else { // Errores del servidor (400-500)
+                    displayMessage(result.message || 'Error al registrar. Intenta con otro correo o DNI.', false);
+                }
+
+            } catch (error) {
+                console.error('Error de conexión:', error);
+                displayMessage('Error de conexión con el servidor. Verifica que Node.js esté corriendo.', false);
+            } finally {
+                submitButton.textContent = 'Registrarme';
+                submitButton.disabled = false;
+            }
+        });
+
+        // --- LÓGICA DE LOGIN (Verificación de Contraseña) ---
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitButton = loginForm.querySelector('button');
+            submitButton.textContent = 'Ingresando...';
+            submitButton.disabled = true;
+
+            const formData = new FormData(loginForm);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) { // Login Exitoso (Contraseña correcta)
+                    displayMessage('Inicio de sesión exitoso. Redirigiendo...', true);
+                    
+                    // **REDIRECCIÓN A LA PÁGINA DE TURNOS**
+                    setTimeout(() => {
+                        // Usa result.redirectUrl que viene del servidor, o por defecto /turnos.html
+                        window.location.href = result.redirectUrl || '/turnos.html';
+                    }, 1000);
+
+                } else { 
+                    // Error de credenciales (response.status será 401 si la contraseña es incorrecta)
+                    // ESTO ES LO QUE BUSCABAS: El servidor devuelve el mensaje de error.
+                    displayMessage(result.message || 'Credenciales inválidas. Verifica tu correo/DNI y contraseña.', false);
+                }
+
+            } catch (error) {
+                console.error('Error de conexión:', error);
+                displayMessage('Error de conexión con el servidor. Verifica que Node.js esté corriendo.', false);
+            } finally {
+                submitButton.textContent = 'Ingresar';
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* PALETA SOFISTICADA (GLOBAL) */
+:root {
+    /* 1. Verde Primario/Clínico: Un verde más suave para éxito y fondos clave */
+    /* ANTES: --color-primary: #007c4c; */
+    --color-primary: #007c4c; 
+    
+    /* 2. Azul de Detalle/Secondary: Un azul pastel más claro y amigable */
+    /* ANTES: --color-secondary: #0077b6; */
+    --color-secondary: #4fc3f7; /* Azul Cielo Suave */
+    
+    /* 3. Acento: Se mantiene el amarillo suave */
+    --color-accent: #fbc02d; 
+    
+    /* 4. Success: El verde principal de acción, lo suavizamos */
+    /* ANTES: --color-success: #2e7d32; */
+    --color-success: #66bb6a; /* Verde Pastel/Menta */
+    
+    /* 5. Error: Un rojo menos agresivo */
+    /* ANTES: --color-error: #c62828; */
+    --color-error: #e57373; /* Rojo Coral Suave */
+    
+    /* Fondos y Sombras (se mantienen) */
+    --color-bg-light: #f4f6f9; 
+    --color-shadow: rgba(0, 0, 0, 0.08);
+}

@@ -1,0 +1,112 @@
+  /* ============================================== */
+/* 1. BASE & TIPOGRAFÍA */
+/* INDEX   */
+/* ============================================== */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(to right, #edf5f1, #3dca78);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .navbar {
+            background-color: #07ad60 !important;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.6rem;
+        }
+        .login-container {
+            margin-top: 50px;
+            max-width: 550px;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 50px;
+        }
+        .card {
+            border: none;
+            border-radius: 1.25rem;
+            box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+            width: 100%;
+        }
+        .card-header {
+            background-color:#07ad60;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 600;
+            border-top-left-radius: 1.25rem;
+            border-top-right-radius: 1.25rem;
+            padding: 1.5rem;
+            }
+            /* Estilo base del botón (fondo oscuro, texto claro) */
+            .mi-btn-turquesa-hover {
+                background-color: #6bc49a; /* Color de fondo oscuro (ej. btn-dark) */
+                color: white; /* Color del texto */
+                border: 1px solid #07ad60; /* Borde oscuro */
+                transition: all 0.3s ease; /* Suaviza la transición de los cambios */
+            }
+            /* Efecto al pasar el ratón (hover) */
+            .mi-btn-turquesa-hover:hover {
+                background-color: #0c9c3c; /* Turquesa de Bootstrap (info) */
+                color: white; /* Asegura que el texto siga siendo blanco */
+                border-color:#19b15d; /* Borde turquesa */
+                transform: translateY(-3px); /* Levanta el botón ligeramente */
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); /* Sombra para dar efecto de "levantado" */
+            }
+        .card-body {
+            padding: 2.5rem;
+        }
+        .nav-tabs .nav-link {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #007bff;
+            border-color: #dee2e6 #dee2e6 #fff;
+        }
+        .nav-tabs .nav-link.active {
+            color: #0056b3;
+            background-color: #fff;
+            border-color: #dee2e6 #dee2e6 #fff;
+            border-bottom: 3px solid #007bff;
+        }
+        .form-label {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 0.5rem;
+        }
+        .form-control {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 1.1rem;
+        }
+        .btn {
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            margin-top: 1.5rem;
+        }
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #2e9904;
+            text-align: center;
+            font-size: 0.9rem;
+            border-top: 1px solid #e2e6ea;
+        }
+        /* Estilo para los mensajes de estado */
+        .alert-custom {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+        }
+        .logo-navbar {
+    height: 120px; /* ¡DEMASIADO GRANDE! */
+    width: auto;
+    border: none !important;
+    background-color: transparent !important;
+    padding: 0 !important;
+}
